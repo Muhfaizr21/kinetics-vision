@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  /* Colors from design.md */
+  --color-paper-white: #ffffff;
+  --color-charcoal: #1f2025;
+  --color-ink: #222326;
+  --color-cloud-card: #ebf0f8;
+  --color-body-gray: #747679;
+  --color-signal-gold: #ffca00;
+  --color-coral-signal: #ffab94;
+  --color-recovery-green: #31ce01;
+  --color-metric-blue: #415eee;
+  --color-sleep-lilac: #b9a6ff;
+  --color-hero-sky: #d2e5ff;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, "Segoe UI", sans-serif;
+
+  /* Border Radius */
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-md: rgba(0, 0, 0, 0.08) 0px 4px 24px -4px;
+  --shadow-subtle: rgb(255, 255, 255) 0px 1px 0px 0px inset, rgba(255, 255, 255, 0.25) 0px 0px 4px 0px inset;
+  --shadow-lg: 0 20px 40px -15px rgba(0, 0, 0, 0.07);
+}
+
+:root {
+  --color-paper-white: #ffffff;
+  --color-charcoal: #1f2025;
+  --color-ink: #222326;
+  --color-cloud-card: #ebf0f8;
+  --color-body-gray: #747679;
+  --color-signal-gold: #ffca00;
+  --color-coral-signal: #ffab94;
+  --color-recovery-green: #31ce01;
+  --color-metric-blue: #415eee;
+  --color-sleep-lilac: #b9a6ff;
+  --color-hero-sky: #d2e5ff;
+  --gradient-hero-sky: linear-gradient(180deg, #d2e5ff 0%, #fff9ee 100%);
+  
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, sans-serif;
+  color: var(--color-ink);
+  background-color: var(--color-paper-white);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #ffffff;
+  color: #222326;
+  overflow-x: hidden;
+}
+
+/* Custom Utilities */
+.hero-gradient {
+  background: linear-gradient(180deg, #d2e5ff 0%, #fff9ee 70%, #ffffff 100%);
+}
+
+.cloud-card {
+  background-color: #ebf0f8;
+  border-radius: 24px;
+  padding: 32px;
+}
+
+.charcoal-pill {
+  background-color: #1f2025;
+  color: #ebf0f8;
+  border-radius: 128px;
+  padding: 10px 24px;
+  font-weight: 500;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.charcoal-pill:hover {
+  background-color: #2a2c33;
+  transform: translateY(-1px);
+}
+
+.capsule-nav {
+  background-color: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 32px;
+  box-shadow: rgba(0, 0, 0, 0.08) 0px 4px 24px -4px;
+}
+
+/* SF Pro style tight tracking */
+.tracking-tight-display {
+  letter-spacing: -0.03em;
+}

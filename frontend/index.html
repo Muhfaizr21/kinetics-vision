@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kinetica Vision: Estimasi Pose dan Kinematika Real-Time</title>
+    <meta name="description" content="Estimasi pose manusia banyak orang secara real-time, kinematika artikulasi 10 jari tangan, dan evaluasi biomekanika dengan Part Affinity Fields." />
+    <!-- Preconnect Google Fonts for Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Local MediaPipe WebAssembly Engine for Instant In-Browser Pose & Hand Estimation -->
+    <script src="/mediapipe/camera_utils.js"></script>
+    <script src="/mediapipe/pose.js"></script>
+    <script src="/mediapipe/hands.js"></script>
+  </head>
+  <body class="bg-white text-[#222326] antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

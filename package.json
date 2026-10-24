@@ -1,0 +1,11 @@
+{
+  "name": "openpose-fullstack",
+  "private": true,
+  "description": "OpenPose Movement Intelligence and Biomechanics Studio",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "dev:frontend": "npm --prefix frontend run dev:vite",
+    "dev:python": ".venv/bin/python stream_server.py",
+    "build": "npm --prefix frontend run build"
+  }
+}
