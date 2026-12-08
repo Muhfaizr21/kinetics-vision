@@ -166,13 +166,15 @@ def main():
     print("=" * 65)
 
     # Muat model ONNX teroptimasi jika ada, atau fallback ke .pt
-    onnx_path = "yolov8n-pose.onnx"
+    model_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "models", "yolo"))
+    onnx_path = os.path.join(model_dir, "yolov8n-pose.onnx")
+    pt_path = os.path.join(model_dir, "yolov8n-pose.pt")
     if os.path.exists(onnx_path):
         print("⚡ Menggunakan model ONNX Runtime terakselerasi...")
         yolo_model = YOLO(onnx_path)
     else:
         print("Memuat model PyTorch...")
-        yolo_model = YOLO("yolov8n-pose.pt")
+        yolo_model = YOLO(pt_path)
 
     # Inisialisasi MediaPipe Hands ringan
     mp_hands = mp.solutions.hands.Hands(

@@ -926,7 +926,7 @@ export default function OpenPoseSimulator() {
                         Jalankan skrip berikut di terminal untuk mengaktifkan model YOLOv8 ONNX 35+ FPS multi-person dan 10 jari:
                       </p>
                       <code className="text-[13px] font-mono text-[#31ce01] bg-white/10 px-4 py-2.5 rounded-xl mb-4 border border-white/15">
-                        python stream_server.py
+                        python backend/stream_server.py
                       </code>
                     </div>
                   )}

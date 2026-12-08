@@ -82,13 +82,15 @@ class ThreadedCamera:
         self.cap.release()
 
 # Global State
-onnx_path = "yolov8n-pose.onnx"
+MODEL_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "models", "yolo"))
+onnx_path = os.path.join(MODEL_DIR, "yolov8n-pose.onnx")
+pt_path = os.path.join(MODEL_DIR, "yolov8n-pose.pt")
 if os.path.exists(onnx_path):
     print("⚡ [Stream Server] Memuat model ONNX Runtime terakselerasi...")
     yolo_model = YOLO(onnx_path)
 else:
     print("Memuat model PyTorch yolov8n-pose.pt...")
-    yolo_model = YOLO("yolov8n-pose.pt")
+    yolo_model = YOLO(pt_path)
 
 mp_hands = mp.solutions.hands.Hands(
     static_image_mode=False,

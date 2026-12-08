@@ -12,12 +12,12 @@ export default function ArchitectureSpec() {
     },
     {
       title: '2. Deteksi Banyak Orang Langsung (Jendela OpenCV)',
-      command: 'python multi_person_pose.py --source 0',
+      command: 'python backend/multi_person_pose.py --source 0',
       description: 'Menjalankan inferensi multi-person via model ONNX dan threading kamera untuk mendeteksi kerumunan dan 10 jari tangan.'
     },
     {
       title: '3. Mode Holistik Satu Subjek (Wajah + Tubuh + 10 Jari)',
-      command: 'python webcam_realtime.py',
+      command: 'python backend/webcam_realtime.py',
       description: 'Mode presisi tinggi untuk membaca kontur wajah, artikulasi jari, dan pergerakan tubuh dengan filter peredam getaran.'
     }
   ];

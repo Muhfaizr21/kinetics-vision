@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "concurrently -k -n \"Vite,Python\" -c \"cyan,green\" \"npm run dev:vite\" \"npm run dev:python\"",
     "dev:vite": "vite",
-    "dev:python": "cd .. && .venv/bin/python stream_server.py",
+    "dev:python": "cd .. && .venv/bin/python backend/stream_server.py",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview"
