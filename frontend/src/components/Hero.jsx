@@ -55,11 +55,11 @@ export default function Hero() {
           </div>
           <div className="flex items-baseline justify-between">
             <span className="text-[12px] text-[#5e6166]">Waktu Komputasi</span>
-            <span className="font-mono text-[14px] font-bold text-[#31ce01]">26.2 ms</span>
+            <span className="font-mono text-[14px] font-bold text-[#31ce01]">26.7 ms</span>
           </div>
           <div className="flex items-baseline justify-between">
             <span className="text-[12px] text-[#5e6166]">Kecepatan Frame</span>
-            <span className="font-mono text-[14px] font-bold text-[#1f2025]">37.8 FPS</span>
+            <span className="font-mono text-[14px] font-bold text-[#1f2025]">37.5 FPS</span>
           </div>
           <div className="w-full bg-gray-100 rounded-full h-1 mt-1 overflow-hidden">
             <div className="bg-[#415eee] h-full w-[94%] rounded-full" />
@@ -72,12 +72,12 @@ export default function Hero() {
         
         {/* Judul Utama: 600 weight, -0.035em tracking */}
         <h1 className="text-4xl sm:text-6xl md:text-[74px] lg:text-[80px] font-semibold text-[#1f2025] leading-[1.04] tracking-[-0.035em] max-w-4xl mb-7 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)]">
-          Analisis pergerakan tubuh dan kinematika sendi hingga 135 titik anatomi.
+          Analisis pergerakan tubuh dan kinematika sendi hingga 75 titik anatomi.
         </h1>
 
         {/* Teks Penjelas (Bebas Buzzword AI) */}
         <p className="text-[18px] sm:text-[21px] md:text-[23px] text-[#3d4046] leading-[1.45] max-w-2xl mb-10 font-normal drop-shadow-[0_1px_6px_rgba(255,255,255,0.85)]">
-          Estimasi pose manusia secara langsung untuk banyak orang sekaligus, pelacakan artikulasi 10 jari tangan, dan evaluasi cara berjalan. Ditenagai oleh Part Affinity Fields serta runtime ONNX teroptimasi.
+          Estimasi pose manusia secara langsung untuk banyak orang sekaligus, pelacakan artikulasi 10 jari tangan, dan evaluasi kinematika sendi. Mengadopsi standar topologi OpenPose dengan YOLOv8n-Pose ONNX serta MediaPipe.
         </p>
 
         {/* Tombol Tindakan Nyata (CTA) */}
@@ -100,7 +100,7 @@ export default function Hero() {
         {/* Verifikasi Spesifikasi Teknis (Bukan Rating Palsu) */}
         <div className="flex items-center gap-2.5 py-2 px-5 rounded-full bg-white/85 backdrop-blur-md border border-black/[0.06] shadow-[0_2px_10px_rgba(0,0,0,0.03)] text-[13px] text-[#5e6166]">
           <CheckCircle2 className="w-4 h-4 text-[#31ce01]" />
-          <span>Topologi Terverifikasi: 18 Titik Rangka Utama + 21 Titik Tiap Tangan</span>
+          <span>Topologi Terverifikasi: 33/17 Sendi Tubuh + 21 Titik Tiap Tangan (+ Holistik CLI)</span>
         </div>
 
       </div>

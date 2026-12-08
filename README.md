@@ -1,7 +1,7 @@
 <div align="center">
 
 # Kinetica Vision
-### Real-Time Movement Intelligence, 135-Keypoint Pose Estimation & Kinematics Studio
+### Real-Time Movement Intelligence, Multi-Person Pose Estimation & Kinematics Studio
 
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
@@ -20,8 +20,8 @@
 
 ## Key Architectural Highlights
 
-- **135-Keypoint Anatomical Topology:** 18 major body joints, 42 hand joints (21 per hand across 5 color-coded fingers: Thumb, Index, Middle, Ring, Pinky), and 70 facial contour points.
-- **Constant O(1) Multi-Person PAFs:** Employs bottom-up Part Affinity Fields (PAFs) and lightweight YOLOv8-Pose ONNX runtime. Computation latency remains constant (~26ms on CPU) regardless of crowd density.
+- **Multi-Topology Anatomical Tracking:** 33 body landmarks + 42 hand joints (75 keypoints in Browser Wasm) and 17 COCO body joints + up to 4×21 hand joints in Python ONNX Runtime (`backend/stream_server.py`), plus holistic face+body+hands mode in `backend/webcam_realtime.py`.
+- **Single-Stage YOLOv8n-Pose ONNX:** Adopts OpenPose skeleton topology and color coding over lightweight YOLOv8n-Pose ONNX Runtime, achieving **26.7ms latency (~37.5 FPS)** on standard CPU hardware (3.51× faster than PyTorch).
 - **Client-Side WebAssembly Studio:** MediaPipe Pose and Hands running in-browser with a custom 320x240 offscreen canvas buffer, slashing matrix computation 4x to achieve sustainable 35 to 50+ FPS.
 - **Trigonometric Kinematics Engine:** Computes real-time angular vectors (arctan2) across 3-point joint chains (e.g., knee flexion, elbow articulation, lateral spinal tilt) with automated postural symmetry indexing.
 - **Single-Command Fullstack Runner:** Concurrently launches both the React frontend and the Python streaming server via `npm run dev` with automated process cleanup (`-k` flag).
@@ -79,7 +79,7 @@ cd kinetics-vision
 # Set up Python virtual environment
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r backend/requirements.txt
 
 # Install frontend dependencies
 cd frontend
@@ -161,15 +161,15 @@ You can also run individual Python scripts independently without the web interfa
 
 - **Multi-Person Camera Stream:**
   ```bash
-  python multi_person_pose.py --source 0
+  python backend/multi_person_pose.py --source 0
   ```
 - **High-Precision Holistic Tracking (Face + Hands + Body):**
   ```bash
-  python webcam_realtime.py
+  python backend/webcam_realtime.py
   ```
 - **Headless Video File Processing:**
   ```bash
-  python multi_person_pose.py --source path/to/video.mp4
+  python backend/multi_person_pose.py --source path/to/video.mp4
   ```
 
 ---

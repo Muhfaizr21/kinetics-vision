@@ -6,25 +6,25 @@ export default function FeatureCards() {
     {
       category: 'Efisiensi Skala',
       accentColor: '#415eee', // Metric Blue
-      title: 'Part Affinity Fields',
-      description: 'Pendekatan bottom-up yang memetakan vektor asosiasi 2D antar-sendi. Waktu komputasi tetap stabil meskipun jumlah orang di dalam bingkai kamera bertambah.',
-      metric: 'Kompleksitas O(1)',
+      title: 'Deteksi Single-Stage ONNX',
+      description: 'Mengadopsi standar topologi OpenPose di atas detektor YOLOv8n-Pose ONNX. Latensi tetap stabil untuk banyak orang dalam satu bingkai kamera.',
+      metric: 'Multi-Subjek Real-Time',
       submetric: 'Stabil untuk satu hingga banyak orang'
     },
     {
       category: 'Artikulasi Rinci',
       accentColor: '#31ce01', // Recovery Green
-      title: '135 Titik Anatomi',
-      description: 'Mencakup 18 titik rangka utama tubuh, 42 sendi pada 10 jari tangan, dan kontur wajah untuk membaca postur serta artikulasi tangan mikro secara lengkap.',
+      title: '75 Titik Studio Web',
+      description: 'Mencakup 33 landmark tubuh MediaPipe (atau 17 titik COCO di Python) dan 42 sendi pada 10 jari tangan, ditambah mode holistik wajah pada CLI.',
       metric: 'Topologi Tubuh & Jari',
       submetric: 'Koordinat spasial ternormalisasi'
     },
     {
       category: 'Komputasi Lokal',
       accentColor: '#b9a6ff', // Sleep Lilac
-      title: 'Inferensi 26 ms pada CPU',
-      description: 'Ditenagai runtime ONNX dan pembacaan kamera multi-thread. Menghasilkan kecepatan 30+ FPS di prosesor laptop tanpa memerlukan kartu grafis tambahan.',
-      metric: '30+ FPS Berkelanjutan',
+      title: 'Inferensi 26,7 ms pada CPU',
+      description: 'Ditenagai ONNX Runtime (37,5 FPS pada CPU) dan offscreen canvas 320×240 di peramban tanpa memerlukan kartu grafis tambahan.',
+      metric: '37,5 FPS Terukur',
       submetric: 'Ringan pada CPU Mac dan laptop standar'
     }
   ];

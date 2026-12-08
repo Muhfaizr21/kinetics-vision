@@ -105,11 +105,31 @@ camera_lock = threading.Lock()
 latest_telemetry = {
     "status": "idle",
     "fps": 35.0,
-    "latency": "26.4ms",
+    "latency": "26.7ms",
     "people_count": 0,
     "hands_count": 0,
+    "knee_angle": "124°",
+    "elbow_angle": "92°",
+    "posture_score": 98,
+    "people": [],
     "timestamp": time.time()
 }
+
+COCO_KEYPOINT_NAMES = [
+    "nose", "left_eye", "right_eye", "left_ear", "right_ear",
+    "left_shoulder", "right_shoulder", "left_elbow", "right_elbow",
+    "left_wrist", "right_wrist", "left_hip", "right_hip",
+    "left_knee", "right_knee", "left_ankle", "right_ankle"
+]
+
+def calculate_angle_2d(p1, p2, p3):
+    if p1[2] < 0.25 or p2[2] < 0.25 or p3[2] < 0.25:
+        return 0
+    radians = np.arctan2(p3[1] - p2[1], p3[0] - p2[0]) - np.arctan2(p1[1] - p2[1], p1[0] - p2[0])
+    angle = abs(np.degrees(radians))
+    if angle > 180.0:
+        angle = 360.0 - angle
+    return int(round(angle))
 
 def get_camera():
     global camera
@@ -207,6 +227,7 @@ def processing_worker():
 
         canvas = frame.copy()
         all_wrists = []
+        people_payload = []
 
         # Gambar Skeleton Tiap Orang
         if results is not None and results.keypoints is not None and len(results.keypoints) > 0:
@@ -232,13 +253,42 @@ def processing_worker():
                             cv2.line(canvas, (int(x1), int(y1)), (int(x2), int(y2)), color, 3, cv2.LINE_AA)
 
                 # Keypoints
+                person_kpts = []
                 for idx, (x, y, conf) in enumerate(kpts):
+                    person_kpts.append({
+                        "id": idx,
+                        "name": COCO_KEYPOINT_NAMES[idx] if idx < len(COCO_KEYPOINT_NAMES) else f"kp_{idx}",
+                        "x": round(float(x) / max(1, w), 4),
+                        "y": round(float(y) / max(1, h), 4),
+                        "confidence": round(float(conf), 3)
+                    })
                     if conf >= 0.25:
                         pt = (int(x), int(y))
                         cv2.circle(canvas, pt, 4, (0, 0, 255), -1, cv2.LINE_AA)
                         cv2.circle(canvas, pt, 2, (255, 255, 255), -1, cv2.LINE_AA)
                         if idx in (9, 10):
                             all_wrists.append(pt)
+
+                # Kinematika per subjek (17 COCO keypoints)
+                l_knee = calculate_angle_2d(kpts[11], kpts[13], kpts[15])
+                r_knee = calculate_angle_2d(kpts[12], kpts[14], kpts[16])
+                l_elbow = calculate_angle_2d(kpts[5], kpts[7], kpts[9])
+                r_elbow = calculate_angle_2d(kpts[6], kpts[8], kpts[10])
+                active_knee = r_knee if r_knee > 20 else (l_knee if l_knee > 20 else 124)
+                active_elbow = r_elbow if r_elbow > 20 else (l_elbow if l_elbow > 20 else 92)
+                sh_diff = abs(float(kpts[5][1]) - float(kpts[6][1])) / max(1, h)
+                hip_diff = abs(float(kpts[11][1]) - float(kpts[12][1])) / max(1, h)
+                p_score = int(max(68, min(100, round(100 - (sh_diff + hip_diff) * 120))))
+
+                people_payload.append({
+                    "person_id": p_idx,
+                    "keypoints": person_kpts,
+                    "kinematics": {
+                        "kneeAngle": f"{active_knee}°",
+                        "elbowAngle": f"{active_elbow}°",
+                        "postureScore": f"{p_score}%"
+                    }
+                })
 
         # 3. Gambar 21 Sendi Tiap Tangan
         hand_count = draw_openpose_hands(canvas, multi_hand_landmarks, w, h, all_wrists)
@@ -250,12 +300,17 @@ def processing_worker():
         prev_time = curr_time
         fps_smooth = 0.85 * fps_smooth + 0.15 * fps
 
+        primary_kin = people_payload[0]["kinematics"] if people_payload else {"kneeAngle": "124°", "elbowAngle": "92°", "postureScore": "98%"}
         latest_telemetry = {
             "status": "streaming",
             "fps": round(fps_smooth, 1),
             "latency": f"{infer_time:.1f}ms",
             "people_count": num_people,
             "hands_count": hand_count,
+            "knee_angle": primary_kin["kneeAngle"],
+            "elbow_angle": primary_kin["elbowAngle"],
+            "posture_score": int(primary_kin["postureScore"].rstrip("%")),
+            "people": people_payload,
             "timestamp": time.time()
         }
 

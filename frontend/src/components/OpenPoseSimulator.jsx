@@ -147,6 +147,8 @@ export default function OpenPoseSimulator() {
   const handsRef = useRef(null);
   const latestHandsRef = useRef([]);
   const currentKeypointsRef = useRef(null);
+  const isMirroredRef = useRef(true);
+  const pythonPeopleRef = useRef([]);
   const offscreenCanvasRef = useRef(null);
   const pythonImgRef = useRef(null);
 
@@ -291,13 +293,17 @@ export default function OpenPoseSimulator() {
     ctx.save();
     ctx.clearRect(0, 0, w, h);
 
-    // Gambar Latar: ControlNet Hitam atau Kamera Cermin
+    const shouldMirror = isMirroredRef.current;
+
+    // Gambar Latar: ControlNet Hitam atau Kamera / Citra Asli
     if (viewMode === 'blackbg') {
       ctx.fillStyle = '#0b0c10';
       ctx.fillRect(0, 0, w, h);
     } else if (results.image) {
-      ctx.translate(w, 0);
-      ctx.scale(-1, 1);
+      if (shouldMirror) {
+        ctx.translate(w, 0);
+        ctx.scale(-1, 1);
+      }
       ctx.drawImage(results.image, 0, 0, w, h);
       ctx.restore();
       ctx.save();
@@ -305,7 +311,7 @@ export default function OpenPoseSimulator() {
 
     const lms = results.poseLandmarks;
     const handsList = latestHandsRef.current;
-    const toScreen = (pt) => [(1 - pt.x) * w, pt.y * h];
+    const toScreen = (pt) => [shouldMirror ? (1 - pt.x) * w : pt.x * w, pt.y * h];
 
     let minX = w, minY = h, maxX = 0, maxY = 0;
 
@@ -437,7 +443,7 @@ export default function OpenPoseSimulator() {
     // 2. Gambar 10 Jari Tangan (5 Warna Khas OpenPose)
     if (handsList && handsList.length > 0) {
       handsList.forEach((handLms) => {
-        const pts = handLms.map((lm) => [(1 - lm.x) * w, lm.y * h]);
+        const pts = handLms.map((lm) => [shouldMirror ? (1 - lm.x) * w : lm.x * w, lm.y * h]);
         const handWrist = pts[0];
 
         if (lms && lms[15] && lms[16]) {
@@ -506,11 +512,18 @@ export default function OpenPoseSimulator() {
       ctx.lineWidth = 2;
       ctx.strokeRect(bx, by, bw, bh);
 
+      const visibleVis = (lms || [])
+        .map((lm) => lm.visibility ?? 0)
+        .filter((v) => v > 0.35);
+      const avgConf = visibleVis.length > 0
+        ? Math.round((visibleVis.reduce((a, b) => a + b, 0) / visibleVis.length) * 100)
+        : 0;
+
       ctx.fillStyle = '#00ff80';
-      ctx.fillRect(bx, Math.max(0, by - 22), 125, 22);
+      ctx.fillRect(bx, Math.max(0, by - 22), 130, 22);
       ctx.fillStyle = '#18191e';
       ctx.font = 'bold 11px -apple-system, sans-serif';
-      ctx.fillText('Subjek #1 (98%)', bx + 8, Math.max(14, by - 6));
+      ctx.fillText(`Subjek #1 (${avgConf}%)`, bx + 8, Math.max(14, by - 6));
     }
 
     ctx.restore();
@@ -616,6 +629,7 @@ export default function OpenPoseSimulator() {
           osCtx.drawImage(video, 0, 0, 320, 240);
 
           try {
+            isMirroredRef.current = true;
             await poseRef.current.send({ image: osc });
 
             if (handsRef.current) {
@@ -669,12 +683,20 @@ export default function OpenPoseSimulator() {
           if (res.ok) {
             const data = await res.json();
             setPythonServerActive(true);
+            pythonPeopleRef.current = data.people || [];
+            const kneeVal = parseInt(data.knee_angle, 10) || 124;
+            const elbowVal = parseInt(data.elbow_angle, 10) || 92;
             setLiveMetrics(prev => ({
               ...prev,
               fps: data.fps?.toString() || '35.0',
-              latency: data.latency || '26ms',
-              detectedCount: data.people_count || 1,
-              handsCount: data.hands_count || 0
+              latency: data.latency || '26.7ms',
+              detectedCount: data.people_count ?? 1,
+              handsCount: data.hands_count ?? 0,
+              kneeAngle: data.knee_angle || prev.kneeAngle,
+              elbowAngle: data.elbow_angle || prev.elbowAngle,
+              kneeStatus: kneeVal > 140 ? 'Ekstensi Penuh' : (kneeVal > 100 ? 'Rentang Fisiologis' : 'Fleksi Lutut'),
+              elbowStatus: elbowVal > 150 ? 'Ekstensi Lurus' : (elbowVal > 80 ? 'Ekstensi Artikulasi' : 'Fleksi Siku'),
+              postureScore: data.posture_score ?? prev.postureScore
             }));
           }
         } catch {
@@ -738,11 +760,13 @@ export default function OpenPoseSimulator() {
         initEngines();
 
         if (poseRef.current && canvasRef.current) {
-          poseRef.current.onResults(drawFullOpenPoseResults);
-          await poseRef.current.send({ image: img });
+          isMirroredRef.current = false;
+          latestHandsRef.current = [];
           if (handsRef.current) {
             await handsRef.current.send({ image: img });
           }
+          poseRef.current.onResults(drawFullOpenPoseResults);
+          await poseRef.current.send({ image: img });
         }
       };
       img.src = event.target.result;
@@ -752,34 +776,19 @@ export default function OpenPoseSimulator() {
 
   // Unduh Berkas JSON
   const downloadPoseJson = () => {
-    let keypointsData = [];
-    if (activeTab === 'webcam' && currentKeypointsRef.current) {
-      keypointsData = currentKeypointsRef.current.map((lm, idx) => ({
+    let peopleData = [];
+    if (activeTab === 'python_backend' && pythonPeopleRef.current.length > 0) {
+      peopleData = pythonPeopleRef.current;
+    } else if ((activeTab === 'webcam' || activeTab === 'upload') && currentKeypointsRef.current) {
+      const mirrored = activeTab === 'webcam';
+      const keypointsData = currentKeypointsRef.current.map((lm, idx) => ({
         id: idx,
-        x: Number((1 - lm.x).toFixed(4)),
+        x: Number((mirrored ? 1 - lm.x : lm.x).toFixed(4)),
         y: Number(lm.y.toFixed(4)),
         z: Number(lm.z.toFixed(4)),
         visibility: Number((lm.visibility ?? 1).toFixed(3))
       }));
-    } else {
-      const motion = PRESET_MOTIONS[selectedPreset];
-      keypointsData = Object.entries(motion.points).map(([name, pt], idx) => ({
-        id: idx,
-        name,
-        x: pt[0],
-        y: pt[1],
-        confidence: 0.98
-      }));
-    }
-
-    const data = {
-      version: 1.3,
-      generator: 'Kinetica Vision Movement Intelligence Studio',
-      timestamp: new Date().toISOString(),
-      mode: activeTab,
-      metrics: liveMetrics,
-      hands_detected: latestHandsRef.current.length,
-      people: [
+      peopleData = [
         {
           person_id: 0,
           keypoints: keypointsData,
@@ -789,7 +798,37 @@ export default function OpenPoseSimulator() {
             postureScore: `${liveMetrics.postureScore}%`
           }
         }
-      ]
+      ];
+    } else {
+      const motion = PRESET_MOTIONS[selectedPreset];
+      const keypointsData = Object.entries(motion.points).map(([name, pt], idx) => ({
+        id: idx,
+        name,
+        x: pt[0],
+        y: pt[1],
+        confidence: 0.98
+      }));
+      peopleData = [
+        {
+          person_id: 0,
+          keypoints: keypointsData,
+          kinematics: {
+            kneeAngle: liveMetrics.kneeAngle,
+            elbowAngle: liveMetrics.elbowAngle,
+            postureScore: `${liveMetrics.postureScore}%`
+          }
+        }
+      ];
+    }
+
+    const data = {
+      version: 1.3,
+      generator: 'Kinetica Vision Movement Intelligence Studio',
+      timestamp: new Date().toISOString(),
+      mode: activeTab,
+      metrics: liveMetrics,
+      hands_detected: activeTab === 'python_backend' ? liveMetrics.handsCount : latestHandsRef.current.length,
+      people: peopleData
     };
 
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -801,8 +840,15 @@ export default function OpenPoseSimulator() {
     URL.revokeObjectURL(url);
   };
 
-  // Unduh Cuplikan Foto PNG
+  // Unduh Cuplikan Foto PNG / JPG
   const downloadSnapshot = () => {
+    if (activeTab === 'python_backend' && pythonImgRef.current?.src) {
+      const a = document.createElement('a');
+      a.href = pythonImgRef.current.src;
+      a.download = `openpose_python_${Date.now()}.jpg`;
+      a.click();
+      return;
+    }
     if (!canvasRef.current) return;
     const url = canvasRef.current.toDataURL('image/png');
     const a = document.createElement('a');
@@ -954,7 +1000,13 @@ export default function OpenPoseSimulator() {
               <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md px-3.5 py-1.5 rounded-full flex items-center gap-2 border border-white/10">
                 <span className="w-2 h-2 rounded-full bg-[#31ce01] animate-pulse"></span>
                 <span className="text-[12px] font-medium text-white font-mono uppercase">
-                  {activeTab === 'python_backend' ? 'ALIRAN PYTHON YOLOV8 + HANDS' : (activeTab === 'webcam' ? 'INFERENSI KAMERA 135 TITIK' : `PRESET: ${selectedPreset.toUpperCase()}`)}
+                  {activeTab === 'python_backend'
+                    ? 'ALIRAN PYTHON YOLOV8 (59 TITIK/SUBJEK)'
+                    : activeTab === 'webcam'
+                      ? 'INFERENSI KAMERA 75 TITIK (33 POSE + 42 TANGAN)'
+                      : activeTab === 'upload'
+                        ? 'ANALISIS FOTO 75 TITIK (33 POSE + 42 TANGAN)'
+                        : `PRESET: ${selectedPreset.toUpperCase()}`}
                 </span>
               </div>
 
@@ -985,7 +1037,12 @@ export default function OpenPoseSimulator() {
             {/* Baris Tombol Aksi Bawah */}
             <div className="flex flex-wrap items-center justify-between gap-3 mt-4">
               <div className="text-[13px] text-[#747679]">
-                Model Pipeline: <strong className="text-[#1f2025]">OpenPose BODY_25 + 10 Jari Tangan</strong> (135 Titik Sendi)
+                Model Pipeline:{' '}
+                <strong className="text-[#1f2025]">
+                  {activeTab === 'python_backend'
+                    ? 'YOLOv8n-Pose ONNX (17 Sendi) + MediaPipe Hands (42 Titik)'
+                    : 'MediaPipe Pose (33 Sendi) + MediaPipe Hands (42 Titik)'}
+                </strong>
               </div>
               <div className="flex items-center gap-2">
                 <button

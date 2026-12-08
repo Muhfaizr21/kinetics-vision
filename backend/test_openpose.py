@@ -23,7 +23,8 @@ def main():
     pose_image = openpose(image, include_body=True, include_hand=True, include_face=True)
 
     # 4. Simpan gambar skeleton hasil deteksi
-    output_path = "output_pose.png"
+    os.makedirs("outputs", exist_ok=True)
+    output_path = os.path.join("outputs", "output_pose.png")
     pose_image.save(output_path)
     print(f"\n4. Selesai! Hasil gambar skeleton berhasil disimpan ke: {os.path.abspath(output_path)}")
 
